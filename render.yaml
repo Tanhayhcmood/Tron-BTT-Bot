@@ -1,0 +1,53 @@
+# Render Blueprint: Render reads this file, installs dependencies and starts the bot by itself.
+services:
+  - type: web                       # web service so Render can health-check the bot (/health)
+    name: tron-btt-bot
+    runtime: node
+    plan: starter                   # a paid plan is required for the persistent disk and 24/7 uptime
+    region: frankfurt
+    autoDeploy: false               # money-moving bot: deploy only when YOU press Deploy
+    buildCommand: npm install --omit=dev
+    startCommand: node src/main.js
+    healthCheckPath: /healthz        # liveness only: a TRON/RPC outage must not trigger restart loops (detail: /health)
+    disk:
+      name: bot-data
+      mountPath: /opt/render/project/src/data   # state.json (pending/history) survives restarts & deploys
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: TOKEN_MODE             # BTT on TRON as a TRC-20 smart-contract token
+        value: trc20
+      - key: FEE_LIMIT_TRX          # max TRX that one TRC-20 transfer may burn for energy
+        value: "50"
+      - key: TRX_LOW_WARN           # Telegram warning when the source wallet holds less TRX than this
+        value: "30"
+      - key: EXPECTED_SYMBOL
+        value: BTT
+      - key: DRY_RUN                # keep true for the first run, then set to false in the dashboard
+        value: "true"
+      - key: SPEED_PROFILE          # economy | balanced | turbo (see README: provider quota!)
+        value: balanced
+      - key: LOG_LEVEL
+        value: info
+      - key: RPS_LIMIT_PER_NODE     # request budget per node; lower it if your provider rate-limits (429)
+        value: "8"
+      # ---- Render asks you for these when you create the Blueprint (never stored in git) ----
+      - key: PRIVATE_KEY
+        sync: false
+      - key: DESTINATION_ADDRESS
+        sync: false
+      - key: TRC20_CONTRACT         # BTT contract address - copy it from tronscan.org (the bot also checks symbol = BTT)
+        sync: false
+      - key: TRON_NODES             # e.g. https://api.trongrid.io,https://your-second-provider
+        sync: false
+      - key: TRONGRID_API_KEY
+        sync: false
+      - key: HEALTH_TOKEN           # optional, 16+ chars: unlocks /health details and /metrics
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: TELEGRAM_PASSWORD
+        sync: false

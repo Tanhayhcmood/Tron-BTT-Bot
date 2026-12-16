@@ -1,0 +1,21 @@
+{
+  "name": "tron-btt-transfer-bot",
+  "version": "1.0.0",
+  "description": "Fast, resilient BitTorrent (BTT) auto-transfer bot for the TRON network (TRC-10 / TRC-20)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test",
+    "check": "node --check src/main.js",
+    "preflight": "node scripts/preflight.js"
+  },
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.0",
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}
